@@ -1,13 +1,17 @@
 from .base import BaseMetric
+from .bleu import BLEU
 from .contains import Contains
 from .exact_match import ExactMatch
+from .rouge import ROUGE
 
-__all__ = ["BaseMetric", "ExactMatch", "Contains"]
+__all__ = ["BaseMetric", "ExactMatch", "Contains", "BLEU", "ROUGE"]
 
 
 _REGISTRY = {
     "exact_match": ExactMatch,
     "contains": Contains,
+    "bleu": BLEU,
+    "rouge": ROUGE,
 }
 
 
