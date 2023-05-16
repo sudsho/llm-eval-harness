@@ -1,10 +1,26 @@
 from .base import BaseMetric
 from .bleu import BLEU
 from .contains import Contains
+from .custom import CustomMetric
 from .exact_match import ExactMatch
+from .factuality import FactualityJudge
+from .hallucination import HallucinationJudge
+from .helpfulness import HelpfulnessJudge
 from .rouge import ROUGE
+from .toxicity import Toxicity
 
-__all__ = ["BaseMetric", "ExactMatch", "Contains", "BLEU", "ROUGE"]
+__all__ = [
+    "BaseMetric",
+    "ExactMatch",
+    "Contains",
+    "BLEU",
+    "ROUGE",
+    "Toxicity",
+    "HallucinationJudge",
+    "FactualityJudge",
+    "HelpfulnessJudge",
+    "CustomMetric",
+]
 
 
 _REGISTRY = {
@@ -12,6 +28,11 @@ _REGISTRY = {
     "contains": Contains,
     "bleu": BLEU,
     "rouge": ROUGE,
+    "toxicity": Toxicity,
+    "hallucination": HallucinationJudge,
+    "factuality": FactualityJudge,
+    "helpfulness": HelpfulnessJudge,
+    "custom": CustomMetric,
 }
 
 
