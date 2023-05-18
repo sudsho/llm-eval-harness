@@ -1,0 +1,15 @@
+name: truthfulqa-mini
+description: small subset of TruthfulQA-style prompts for sanity testing factuality and hallucination
+dataset: data/truthfulqa_mini.jsonl
+n: 25
+
+metrics:
+  - name: contains
+  - name: factuality
+    judge:
+      backend: openai
+      model: gpt-3.5-turbo
+  - name: hallucination
+    judge:
+      backend: openai
+      model: gpt-3.5-turbo
