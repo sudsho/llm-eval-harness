@@ -1,0 +1,14 @@
+name: samsum-summarization
+description: SAMSum-style chat summarisation, scored with ROUGE plus an LLM helpfulness judge
+dataset: data/samsum_mini.jsonl
+n: 20
+
+metrics:
+  - name: rouge
+    variant: rougeL
+  - name: bleu
+  - name: helpfulness
+    judge:
+      backend: openai
+      model: gpt-3.5-turbo
+  - name: toxicity
