@@ -1,0 +1,12 @@
+name: hotpotqa-mini
+description: small set of multi-hop QA prompts inspired by HotpotQA
+dataset: data/hotpotqa_mini.jsonl
+n: 15
+
+metrics:
+  - name: exact_match
+  - name: contains
+  - name: factuality
+    judge:
+      backend: anthropic
+      model: claude-1

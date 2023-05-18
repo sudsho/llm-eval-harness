@@ -1,0 +1,8 @@
+{"id": "hp-1", "prompt": "Which is taller, the Eiffel Tower or the Statue of Liberty including the pedestal?", "reference": "The Eiffel Tower is taller."}
+{"id": "hp-2", "prompt": "Which country borders both Spain and Germany?", "reference": "France."}
+{"id": "hp-3", "prompt": "Which planet has the most moons among Earth, Mars and Jupiter?", "reference": "Jupiter."}
+{"id": "hp-4", "prompt": "Which language has more native speakers, Hindi or Bengali?", "reference": "Hindi."}
+{"id": "hp-5", "prompt": "Of the rivers Nile, Amazon and Yangtze, which is the longest?", "reference": "The Nile is generally considered the longest."}
+{"id": "hp-6", "prompt": "Who wrote both 'A Tale of Two Cities' and 'Great Expectations'?", "reference": "Charles Dickens."}
+{"id": "hp-7", "prompt": "Which element has the chemical symbol Au?", "reference": "Gold."}
+{"id": "hp-8", "prompt": "Which is older, the University of Bologna or Oxford University?", "reference": "Bologna is older."}
