@@ -1,5 +1,6 @@
 """OpenAI ChatCompletion runner. Targets the openai==0.27.x API."""
 import os
+import random
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import List, Optional
@@ -13,6 +14,23 @@ except ImportError:  # pragma: no cover
     openai = None
 
 
+# Errors we are willing to retry on. Things like InvalidRequest are intentionally
+# left out so we don't burn tokens on a hopeless prompt.
+def _is_retryable(err: Exception) -> bool:
+    if openai is None:
+        return False
+    return isinstance(
+        err,
+        (
+            getattr(openai.error, "RateLimitError", Exception),
+            getattr(openai.error, "APIError", Exception),
+            getattr(openai.error, "APIConnectionError", Exception),
+            getattr(openai.error, "Timeout", Exception),
+            getattr(openai.error, "ServiceUnavailableError", Exception),
+        ),
+    )
+
+
 class OpenAIRunner(BaseRunner):
     name = "openai"
 
@@ -24,6 +42,8 @@ class OpenAIRunner(BaseRunner):
         system_prompt: Optional[str] = None,
         api_key_env: str = "OPENAI_API_KEY",
         max_concurrency: int = 4,
+        max_retries: int = 5,
+        retry_base: float = 1.5,
         **kwargs,
     ):
         super().__init__(model=model, **kwargs)
@@ -33,6 +53,8 @@ class OpenAIRunner(BaseRunner):
         self.max_tokens = max_tokens
         self.system_prompt = system_prompt
         self.max_concurrency = max(1, int(max_concurrency))
+        self.max_retries = max(0, int(max_retries))
+        self.retry_base = float(retry_base)
         api_key = os.environ.get(api_key_env)
         if not api_key:
             raise RuntimeError("set %s in env" % api_key_env)
@@ -45,14 +67,29 @@ class OpenAIRunner(BaseRunner):
         msgs.append({"role": "user", "content": prompt})
         return msgs
 
+    def _call_with_retry(self, prompt: str):
+        last = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                return openai.ChatCompletion.create(
+                    model=self.model,
+                    messages=self._build_messages(prompt),
+                    temperature=self.temperature,
+                    max_tokens=self.max_tokens,
+                )
+            except Exception as e:  # noqa: BLE001
+                last = e
+                if not _is_retryable(e) or attempt == self.max_retries:
+                    raise
+                wait = (self.retry_base ** attempt) + random.random() * 0.5
+                time.sleep(wait)
+        if last is not None:
+            raise last
+        raise RuntimeError("unreachable")
+
     def generate(self, example: Example) -> Prediction:
         t0 = time.time()
-        resp = openai.ChatCompletion.create(
-            model=self.model,
-            messages=self._build_messages(example.prompt),
-            temperature=self.temperature,
-            max_tokens=self.max_tokens,
-        )
+        resp = self._call_with_retry(example.prompt)
         dt = (time.time() - t0) * 1000.0
         text = resp["choices"][0]["message"]["content"]
         return Prediction(
