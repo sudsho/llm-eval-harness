@@ -66,3 +66,43 @@ def run_detail(run_id: int):
             for m in metrics
         ]
     )
+
+
+@app.get("/compare", response_class=HTMLResponse)
+def compare(
+    request: Request,
+    suite: str = Query(...),
+    a: str = Query(...),
+    b: str = Query(...),
+):
+    runs = [r for r in _store.list_runs() if r.suite == suite]
+    pick = {}
+    for r in runs:
+        if r.model in (a, b) and r.model not in pick:
+            pick[r.model] = r
+    if a not in pick or b not in pick:
+        return HTMLResponse(
+            "<p>could not find runs for both models on suite=%s</p>" % suite,
+            status_code=404,
+        )
+    ra, rb = pick[a], pick[b]
+    ma = {m.name: m.score for m in _store.metrics_for(ra.id)}
+    mb = {m.name: m.score for m in _store.metrics_for(rb.id)}
+    keys = sorted(set(ma) | set(mb))
+    rows = []
+    for k in keys:
+        sa = ma.get(k)
+        sb = mb.get(k)
+        if sa is None or sb is None:
+            continue
+        rows.append({"name": k, "a": sa, "b": sb, "delta": sb - sa})
+    return templates.TemplateResponse(
+        "compare.html",
+        {
+            "request": request,
+            "suite": suite,
+            "model_a": a,
+            "model_b": b,
+            "rows": rows,
+        },
+    )
