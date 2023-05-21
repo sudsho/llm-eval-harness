@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import yaml
 
+from .cost import estimate_cost
 from .data import load_dataset_spec, take
 from .metrics import get_metric
 from .runners import BaseRunner
@@ -68,6 +69,10 @@ class Suite:
             metric = self._build_metric(m_spec, judge_runner)
             results.append(metric.compute(examples, predictions))
         finished = datetime.utcnow().isoformat()
+        cost_info = estimate_cost(runner.model, predictions)
+        results.append(
+            MetricResult(name="cost_usd", score=cost_info["usd"], details=cost_info)
+        )
         return RunSummary(
             suite=self.name,
             model=runner.model,
