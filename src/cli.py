@@ -34,6 +34,33 @@ def cmd_leaderboard(args):
         print("%-30s %.4f  (run %s)" % (r["model"], r["score"], r["run_id"]))
 
 
+def cmd_compare(args):
+    """Print a small per-metric table for two models on the same suite.
+
+    Useful when you've just run model A and model B and want to eyeball deltas
+    without spinning up the dashboard.
+    """
+    store = ResultStore(args.store)
+    runs = [r for r in store.list_runs() if r.suite == args.suite]
+    pick = {}
+    for r in runs:
+        if r.model in (args.model_a, args.model_b) and r.model not in pick:
+            pick[r.model] = r
+    if args.model_a not in pick or args.model_b not in pick:
+        print("could not find both runs for suite=%s a=%s b=%s" % (args.suite, args.model_a, args.model_b))
+        return
+    a, b = pick[args.model_a], pick[args.model_b]
+    ma = {m.name: m.score for m in store.metrics_for(a.id)}
+    mb = {m.name: m.score for m in store.metrics_for(b.id)}
+    keys = sorted(set(ma) | set(mb))
+    print("%-20s %12s %12s %12s" % ("metric", args.model_a, args.model_b, "delta"))
+    for k in keys:
+        sa, sb = ma.get(k), mb.get(k)
+        if sa is None or sb is None:
+            continue
+        print("%-20s %12.4f %12.4f %+12.4f" % (k, sa, sb, sb - sa))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser("llm-eval-harness")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -53,6 +80,13 @@ def main(argv=None):
     pl.add_argument("--metric", required=True)
     pl.add_argument("--store", default="sqlite:///results.db")
     pl.set_defaults(fn=cmd_leaderboard)
+
+    pc = sub.add_parser("compare", help="compare metrics between two models on a suite")
+    pc.add_argument("--suite", required=True)
+    pc.add_argument("--model-a", required=True)
+    pc.add_argument("--model-b", required=True)
+    pc.add_argument("--store", default="sqlite:///results.db")
+    pc.set_defaults(fn=cmd_compare)
 
     args = p.parse_args(argv)
     args.fn(args)
