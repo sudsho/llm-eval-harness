@@ -13,19 +13,25 @@ class BLEU(BaseMetric):
 
         pred_by_id = {p.example_id: p for p in predictions}
         hyps, refs = [], []
+        skipped = 0
         for ex in examples:
-            if ex.reference is None:
+            ref = ex.reference
+            # sacrebleu corpus_bleu raises if hyp or ref is empty / whitespace-only.
+            # Skip these but track the count so it's visible in details.
+            if ref is None or not str(ref).strip():
+                skipped += 1
                 continue
             p = pred_by_id.get(ex.id)
-            if p is None:
+            if p is None or not p.response or not p.response.strip():
+                skipped += 1
                 continue
             hyps.append(p.response)
-            refs.append(ex.reference)
+            refs.append(str(ref))
         if not hyps:
-            return MetricResult(name=self.name, score=0.0, details={"n": 0})
+            return MetricResult(name=self.name, score=0.0, details={"n": 0, "skipped": skipped})
         bleu = corpus_bleu(hyps, [refs])
         return MetricResult(
             name=self.name,
             score=float(bleu.score),
-            details={"n": len(hyps), "bp": bleu.bp},
+            details={"n": len(hyps), "skipped": skipped, "bp": bleu.bp},
         )
