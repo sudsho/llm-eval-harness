@@ -70,7 +70,11 @@ class ResultStore:
             return list(ses.exec(select(MetricRow).where(MetricRow.run_id == run_id)))
 
     def leaderboard(self, suite: str, metric_name: str) -> List[dict]:
-        """Return [{model, score}, ...] ordered desc, latest score per model."""
+        """Return [{model, score}, ...] ordered desc, latest score per model.
+
+        Cost-style metrics (lower is better) are sorted ascending instead.
+        """
+        lower_is_better = metric_name in {"cost_usd", "toxicity", "hallucination", "latency_ms"}
         with Session(self.engine) as ses:
             runs = list(ses.exec(select(Run).where(Run.suite == suite).order_by(Run.id.desc())))
             seen = set()
@@ -87,6 +91,9 @@ class ResultStore:
                 )
                 if not ms:
                     continue
+                # Pick the latest matching row by id rather than blindly the first;
+                # avoids an old shadow row winning if a run was edited.
+                ms.sort(key=lambda m: m.id or 0, reverse=True)
                 seen.add(r.model)
                 rows.append(
                     {
@@ -96,5 +103,5 @@ class ResultStore:
                         "started_at": r.started_at,
                     }
                 )
-            rows.sort(key=lambda x: x["score"], reverse=True)
+            rows.sort(key=lambda x: x["score"], reverse=not lower_is_better)
             return rows
