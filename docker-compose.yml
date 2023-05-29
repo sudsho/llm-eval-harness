@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  dashboard:
+    build: .
+    image: llm-eval-harness:latest
+    container_name: llm-eval-dashboard
+    command: ["uvicorn", "src.dashboard:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - HF_API_TOKEN=${HF_API_TOKEN:-}
+      - LLM_EVAL_DB=sqlite:////data/results.db
+    volumes:
+      - ./data:/data
+      - ./suites:/app/suites:ro
+    restart: unless-stopped
+
+  runner:
+    image: llm-eval-harness:latest
+    profiles: ["batch"]
+    command: ["bash", "scripts/run_eval.sh", "openai", "gpt-3.5-turbo"]
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - LLM_EVAL_DB=sqlite:////data/results.db
+    volumes:
+      - ./data:/data
+      - ./suites:/app/suites:ro
+    depends_on:
+      - dashboard
