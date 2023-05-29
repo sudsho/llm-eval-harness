@@ -1,0 +1,39 @@
+# Default config consumed by scripts that don't want to pass every flag on the
+# command line. The CLI itself doesn't read this yet; scripts source it.
+
+storage:
+  db_url: "sqlite:///results.db"
+
+runners:
+  openai:
+    model: "gpt-3.5-turbo"
+    temperature: 0.0
+    max_tokens: 512
+    max_concurrency: 4
+    max_retries: 5
+  anthropic:
+    model: "claude-1"
+    temperature: 0.0
+    max_tokens_to_sample: 512
+    max_concurrency: 4
+    max_retries: 5
+  hf_endpoint:
+    model: "google/flan-t5-base"
+    timeout_s: 30
+  local:
+    model: "google/flan-t5-base"
+    device: "cpu"
+
+judge:
+  default_backend: "openai"
+  default_model: "gpt-3.5-turbo"
+
+dashboard:
+  host: "0.0.0.0"
+  port: 8000
+
+# Suites to include in a "full" eval pass (used by scripts/run_eval.sh).
+default_suites:
+  - "suites/truthfulqa_mini.yaml"
+  - "suites/hotpotqa_mini.yaml"
+  - "suites/samsum_summarization.yaml"
