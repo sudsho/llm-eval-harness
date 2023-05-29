@@ -18,7 +18,11 @@ def cmd_run(args):
     runner = get_runner(args.runner, model=args.model)
     judge_runner = None
     if args.judge_runner:
-        judge_runner = get_runner(args.judge_runner, model=args.judge_model)
+        # don't double-instantiate openai runner if judge backend == runner backend
+        if args.judge_runner == args.runner and args.judge_model == args.model:
+            judge_runner = runner
+        else:
+            judge_runner = get_runner(args.judge_runner, model=args.judge_model)
     summary = suite.run(runner, judge_runner=judge_runner)
     if args.store:
         store = ResultStore(args.store)
