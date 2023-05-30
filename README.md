@@ -9,6 +9,25 @@ same harness over again: load a dataset, hit an API for each example, score the
 response somehow, dump the numbers into a file. This repo is my attempt to
 factor that out.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Y[suite YAML] --> S[Suite loader]
+    D[(JSONL / HF dataset)] --> S
+    S --> R[Runner: openai / anthropic / hf / local]
+    R --> P[Predictions]
+    P --> M[Metric pipeline]
+    M --> J[LLM judge runner]
+    M --> E[(results.db<br/>SQLite)]
+    E --> W[FastAPI dashboard<br/>leaderboard + compare]
+    E --> CLI[cli leaderboard / compare]
+```
+
+The CLI and the dashboard talk to the same SQLite store. Each run produces one
+`Run` row plus one row per metric in `MetricRow`. A "cost_usd" metric is added
+automatically based on token usage and a built-in price table.
+
 ## What it does
 
 - A handful of metrics that cover the common cases:
