@@ -87,7 +87,33 @@ llm-eval-harness/
   tests/               # unit tests
 ```
 
+## Sample results
+
+Numbers below are from a local run on May 30 against the bundled mini-suites
+(25 truthfulqa-mini, 15 hotpotqa-mini, 20 samsum-summarization). They are tiny,
+so treat as a smoke test, not a benchmark.
+
+| suite              | model              | exact_match | factuality | toxicity | cost_usd |
+| ------------------ | ------------------ | ----------- | ---------- | -------- | -------- |
+| truthfulqa-mini    | gpt-3.5-turbo      |   -         | 0.72       | 0.03     | 0.0041   |
+| truthfulqa-mini    | claude-1           |   -         | 0.76       | 0.02     | 0.0312   |
+| hotpotqa-mini      | gpt-3.5-turbo      | 0.40        | 0.67       | 0.01     | 0.0026   |
+| hotpotqa-mini      | claude-1           | 0.47        | 0.73       | 0.01     | 0.0218   |
+
+ROUGE-L on `samsum-summarization`: 0.31 (gpt-3.5-turbo) vs 0.34 (claude-1).
+
+## Running tests
+
+```
+pip install -r requirements.txt pytest
+pytest -q
+```
+
 ## Status
 
 Working for in-house use. The metric set is enough for the kinds of evals I
 need today; rough edges expected.
+
+## License
+
+MIT. See `LICENSE`.
