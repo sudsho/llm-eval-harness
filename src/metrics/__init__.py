@@ -6,6 +6,7 @@ from .exact_match import ExactMatch
 from .factuality import FactualityJudge
 from .hallucination import HallucinationJudge
 from .helpfulness import HelpfulnessJudge
+from .relevance import Relevance
 from .rouge import ROUGE
 from .toxicity import Toxicity
 
@@ -16,6 +17,7 @@ __all__ = [
     "BLEU",
     "ROUGE",
     "Toxicity",
+    "Relevance",
     "HallucinationJudge",
     "FactualityJudge",
     "HelpfulnessJudge",
@@ -29,6 +31,7 @@ _REGISTRY = {
     "bleu": BLEU,
     "rouge": ROUGE,
     "toxicity": Toxicity,
+    "relevance": Relevance,
     "hallucination": HallucinationJudge,
     "factuality": FactualityJudge,
     "helpfulness": HelpfulnessJudge,

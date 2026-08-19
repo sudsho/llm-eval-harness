@@ -36,6 +36,7 @@ def test_save_and_list():
         names = sorted(m.name for m in ms)
         assert names == ["cost_usd", "exact_match"]
     finally:
+        store.close()
         os.remove(path)
 
 
@@ -50,6 +51,7 @@ def test_leaderboard_orders_higher_is_better():
         assert scores == sorted(scores, reverse=True)
         assert rows[0]["model"] == "m2"
     finally:
+        store.close()
         os.remove(path)
 
 
@@ -62,4 +64,5 @@ def test_leaderboard_lower_is_better_for_cost():
         scores = [r["score"] for r in rows]
         assert scores == sorted(scores)
     finally:
+        store.close()
         os.remove(path)

@@ -1,0 +1,23 @@
+name: offline-smoke
+description: key-free smoke suite over bundled TruthfulQA-style prompts, scored with lexical/rule metrics and the local judge
+dataset: data/truthfulqa_mini.jsonl
+n: 10
+
+metrics:
+  - name: exact_match
+  - name: contains
+  - name: relevance
+  - name: factuality
+    judge:
+      backend: localjudge
+      model: local-judge
+  - name: hallucination
+    judge:
+      backend: localjudge
+      model: local-judge
+  - name: helpfulness
+    judge:
+      backend: localjudge
+      model: local-judge
+  - name: toxicity
+    backend: rule

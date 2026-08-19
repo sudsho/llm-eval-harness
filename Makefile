@@ -1,5 +1,5 @@
 # Convenience targets. Tested with GNU make.
-.PHONY: install lint test fmt run dashboard docker compose-up compose-down clean
+.PHONY: install lint test fmt smoke run dashboard docker compose-up compose-down clean
 
 PY ?= python
 PORT ?= 8000
@@ -16,6 +16,10 @@ fmt:
 
 test:
 	pytest -q
+
+# Offline end-to-end smoke: mock runner + local lexical judge, no keys/network.
+smoke:
+	$(PY) scripts/smoke.py
 
 run:
 	$(PY) -m src.cli run --suite suites/truthfulqa_mini.yaml --runner openai --model gpt-3.5-turbo
@@ -34,4 +38,5 @@ compose-down:
 
 clean:
 	rm -f results.db
+	rm -rf reports
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

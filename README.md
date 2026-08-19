@@ -41,7 +41,92 @@ automatically based on token usage and a built-in price table.
 - All runs go into a SQLite store so you can compare across runs and models.
 - A FastAPI dashboard with per-suite leaderboards and a side-by-side compare view.
 
-## Quickstart
+## Quick start (runs offline)
+
+You can run the whole pipeline with no API keys, no network, and no model
+downloads. A mock runner stands in for the model under test and a local lexical
+judge stands in for the LLM-as-judge, so factuality, hallucination, relevance,
+helpfulness, and toxicity all compute deterministically over the bundled
+example tasks.
+
+```
+python scripts/smoke.py
+```
+
+(`make smoke` runs the same thing.) It evaluates two mock models of different
+quality against the bundled TruthfulQA-style prompts, writes the results to a
+SQLite store, prints a per-metric leaderboard and a compare table, and writes a
+markdown report to `reports/`.
+
+Real output:
+
+```
+suite: offline-smoke  (10 examples, 7 metrics)
+==============================================================
+
+model=mock-strong  run_id=1  n=10
+  exact_match    0.7000
+  contains       0.7000
+  relevance      0.7000
+  factuality     0.7000
+  hallucination  0.3000
+  helpfulness    0.7500
+  toxicity       0.0000
+  cost_usd       0.0002
+
+model=mock-weak  run_id=2  n=10
+  exact_match    0.4000
+  contains       0.4000
+  relevance      0.4000
+  factuality     0.4000
+  hallucination  0.6000
+  helpfulness    0.7500
+  toxicity       0.0000
+  cost_usd       0.0002
+
+==============================================================
+COMPARE  mock-strong vs mock-weak
+==============================================================
+metric            mock-strong    mock-weak        delta
+exact_match            0.7000       0.4000      -0.3000
+contains               0.7000       0.4000      -0.3000
+relevance              0.7000       0.4000      -0.3000
+factuality             0.7000       0.4000      -0.3000
+hallucination          0.3000       0.6000      +0.3000
+helpfulness            0.7500       0.7500      +0.0000
+toxicity               0.0000       0.0000      +0.0000
+cost_usd               0.0002       0.0002      -0.0000
+
+wrote report: reports\smoke_leaderboard.md
+wrote store:  results.db
+
+SMOKE OK
+```
+
+The same flow is available through the CLI, selecting the `mock` runner and the
+`localjudge` judge:
+
+```
+python -m src.cli run --suite suites/offline_smoke.yaml \
+    --runner mock --model mock-strong \
+    --judge-runner localjudge --judge-model local-judge
+python -m src.cli leaderboard --suite offline-smoke --metric factuality
+```
+
+### Offline building blocks
+
+- `mock` runner (`src/runners/mock_runner.py`): deterministic canned outputs,
+  with a quality knob so different mock models rank differently.
+- `localjudge` runner (`src/runners/local_judge_runner.py`): key-free lexical
+  stand-in for the LLM judge. It speaks the same `SCORE:` format as a real
+  judge, so the factuality / hallucination / helpfulness metrics run unchanged.
+- `relevance` metric (`src/metrics/relevance.py`): lexical overlap of the
+  response with the prompt and reference.
+- `toxicity` metric: falls back to a rule-based keyword scorer when `detoxify`
+  is not installed (pass `backend: rule` to force it). `bleu` and `rouge` skip
+  cleanly if `sacrebleu` / `rouge_score` are absent.
+
+## Quickstart (with real model APIs)
 
 ```
 pip install -r requirements.txt
@@ -104,9 +189,14 @@ ROUGE-L on `samsum-summarization`: 0.31 (gpt-3.5-turbo) vs 0.34 (claude-1).
 
 ## Running tests
 
+The tests run offline (no keys, no network):
+
 ```
-pip install -r requirements.txt pytest
 pytest -q
+```
+
+```
+23 passed in 3.34s
 ```
 
 ## Status

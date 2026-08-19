@@ -12,7 +12,15 @@ class ROUGE(BaseMetric):
         self.variant = variant
 
     def compute(self, examples: List[Example], predictions: List[Prediction]) -> MetricResult:
-        from rouge_score import rouge_scorer
+        try:
+            from rouge_score import rouge_scorer
+        except ImportError:
+            # rouge_score is optional; skip cleanly so offline runs don't crash.
+            return MetricResult(
+                name=self.name + "_" + self.variant,
+                score=0.0,
+                details={"n": 0, "skipped": "rouge_score not installed"},
+            )
 
         scorer = rouge_scorer.RougeScorer([self.variant], use_stemmer=True)
         pred_by_id = {p.example_id: p for p in predictions}

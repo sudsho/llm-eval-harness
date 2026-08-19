@@ -16,6 +16,9 @@ PRICE_TABLE_USD: Dict[str, Dict[str, float]] = {
     "gpt-4-32k": {"input": 0.06, "output": 0.12},
     "claude-1": {"input": 0.01102, "output": 0.03268},
     "claude-instant-1": {"input": 0.00163, "output": 0.00551},
+    # nominal pricing for the offline mock runner so cost_usd is non-zero in
+    # smoke runs. Prefix-matches mock-strong / mock-weak / mock-*.
+    "mock": {"input": 0.0005, "output": 0.001},
 }
 
 

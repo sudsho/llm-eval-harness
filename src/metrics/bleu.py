@@ -9,7 +9,11 @@ class BLEU(BaseMetric):
     name = "bleu"
 
     def compute(self, examples: List[Example], predictions: List[Prediction]) -> MetricResult:
-        from sacrebleu import corpus_bleu
+        try:
+            from sacrebleu import corpus_bleu
+        except ImportError:
+            # sacrebleu is optional; skip cleanly so offline runs don't crash.
+            return MetricResult(name=self.name, score=0.0, details={"n": 0, "skipped": "sacrebleu not installed"})
 
         pred_by_id = {p.example_id: p for p in predictions}
         hyps, refs = [], []

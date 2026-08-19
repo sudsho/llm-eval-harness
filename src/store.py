@@ -36,6 +36,20 @@ class ResultStore:
         self.engine = create_engine(url, echo=False)
         SQLModel.metadata.create_all(self.engine)
 
+    def close(self) -> None:
+        """Dispose the engine and release the SQLite file handle.
+
+        Without this the connection pool keeps the .db file open, which on
+        Windows blocks anything that tries to delete it afterwards.
+        """
+        self.engine.dispose()
+
+    def __enter__(self) -> "ResultStore":
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self.close()
+
     def save_run(self, summary: RunSummary, notes: str = "") -> int:
         with Session(self.engine) as ses:
             r = Run(
